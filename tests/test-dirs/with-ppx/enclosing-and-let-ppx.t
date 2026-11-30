@@ -103,9 +103,7 @@ up annotated in the expansion:
   {
     "class": "return",
     "value": {
-      "code": "Let_syntax.map ((5)[@merlin.loc_stack ])
-    ~f:(fun ((x)[@merlin.loc_stack ]) -> ((x)
-          [@merlin.loc ][@merlin.loc_stack ]))",
+      "code": "Let_syntax.map 5 ~f:(fun x -> ((x)[@merlin.loc ]))",
       "deriver": {
         "start": {
           "line": 7,

@@ -148,7 +148,6 @@ let range_enclosing ~start ~stop roots =
       a >= 0 && b <= 0)
     (enclosing start roots)
 
-(* WE ARE HERE *)
 let of_parsetree = function
-  | `Implementation str -> of_structure str
-  | `Interface sg -> of_signature sg
+  | `Implementation str -> [ Structure str ]
+  | `Interface sg -> [ Signature sg ]

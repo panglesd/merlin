@@ -170,6 +170,11 @@ type _ t =
   | Enclosing (* *) :
       Msource.position * Msource.position option
       -> Location.t list t
+  | Gopcaml (* *) :
+      [ `Next | `Previous | `Up | `Down ]
+      * Msource.position
+      * Msource.position option
+      -> Location.t t
   | Complete_prefix (* *) :
       string
       * Msource.position

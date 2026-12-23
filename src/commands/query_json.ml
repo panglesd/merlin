@@ -79,6 +79,20 @@ let dump (type a) : a t -> json =
           | None -> `Null
           | Some stop -> mk_position stop )
       ]
+  | Gopcaml (direction, start, stop) ->
+    mk "gopcaml"
+      [ ( "direction",
+          match direction with
+          | `Up -> `String "up"
+          | `Down -> `String "down"
+          | `Next -> `String "next"
+          | `Previous -> `String "previous" );
+        ("position", mk_position start);
+        ( "end-position",
+          match stop with
+          | None -> `Null
+          | Some stop -> mk_position stop )
+      ]
   | Complete_prefix (prefix, pos, kind, doc, typ) ->
     mk "complete-prefix"
       [ ("prefix", `String prefix);
@@ -492,6 +506,7 @@ let json_of_response (type a) (query : a t) (response : a) : json =
   | Type_enclosing _, results -> `List (List.map ~f:json_of_type_loc results)
   | Enclosing _, results ->
     `List (List.map ~f:(fun loc -> with_location loc []) results)
+  | Gopcaml _, results -> with_location results []
   | Complete_prefix _, compl -> json_of_completions compl
   | Expand_prefix _, compl -> json_of_completions compl
   | Polarity_search _, compl -> json_of_completions compl

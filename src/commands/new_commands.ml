@@ -279,6 +279,55 @@ let all_commands =
         in
         run buffer (Query_protocol.Enclosing (pos, stop))
       end;
+    (*           optional "-look-for"
+            "<interface|implementation> Prefer opening interface or \
+             implementation"
+            (Marg.param "<interface|implementation>"
+               (fun kind (prefix, pos, _) ->
+                 match kind with
+                 | "mli" | "interface" -> (prefix, pos, `MLI)
+                 | "ml" | "implementation" -> (prefix, pos, `ML)
+                 | str ->
+                   failwithf "expecting interface or implementation, got %S."
+                     str))
+ *)
+    command "gopcaml"
+      ~spec:
+        [ arg "-direction" "<up|down|next|previous> Position of the enclosing"
+            (Marg.param "<up|down|next|previous>"
+               (fun direction (pos, stop, _) ->
+                 match direction with
+                 | "next" -> (pos, stop, `Next)
+                 | "previous" -> (pos, stop, `Previous)
+                 | "up" -> (pos, stop, `Up)
+                 | "down" -> (pos, stop, `Down)
+                 | str ->
+                   failwithf "expecting up, down, next or previous, got %S." str));
+          arg "-position" "<position> Position of the enclosing"
+            (marg_position (fun pos (_pos, stop, direction) ->
+                 (pos, stop, direction)));
+          arg "-end-position" "<position> End of the enclosing range"
+            (marg_position (fun stop (pos, _stop, direction) ->
+                 (pos, stop, direction)))
+        ]
+      ~doc:
+        "Returns a list of locations `{'start': position, 'end': position}` in \
+         increasing size of all entities surrounding the position.\n\
+         (In a lisp, this would be the locations of all s-exps that contain \
+         the cursor.)" ~default:(`None, `None, `None)
+      begin fun buffer (pos, stop, direction) ->
+      match (pos, direction) with
+      | `None, _ -> failwith "-position <pos> is mandatory"
+      | _, `None -> failwith "-direction <pos> is mandatory"
+      | ( (#Msource.position as pos),
+          ((`Next | `Previous | `Up | `Down) as direction) ) ->
+        let stop =
+          match stop with
+          | `None -> None
+          | #Msource.position as stop -> Some stop
+        in
+        run buffer (Query_protocol.Gopcaml (direction, pos, stop))
+      end;
     command "errors"
       ~spec:
         [ arg "-lexing" "<bool> Whether to report lexing errors or not"

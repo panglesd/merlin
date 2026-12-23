@@ -26,6 +26,9 @@
 
    )* }}} *)
 
+
+let f ~héllo:something = something
+  
 open Misc
 open Std
 open Query_protocol
@@ -303,6 +306,17 @@ let dispatch pipeline (type a) : a Query_protocol.t -> a = function
       { Location.loc_start = pos; loc_end; loc_ghost = false }
     in
     Enclosing.locs range mbrowse
+  | Gopcaml (direction, pos, stop) ->
+    let reader = Mpipeline.reader_parsetree pipeline in
+    let structures = Mbrowse_gopcaml.of_parsetree reader in
+    let pos = Mpipeline.get_lexing_pos pipeline pos in
+    let stop = Option.map ~f:(Mpipeline.get_lexing_pos pipeline) stop in
+    let mbrowse =
+      match stop with
+      | Some stop -> Mbrowse_gopcaml.range_enclosing ~start:pos ~stop structures
+      | None -> Mbrowse_gopcaml.enclosing pos structures
+    in
+    Gopcaml.move direction mbrowse
   | Locate_type pos ->
     let typer = Mpipeline.typer_result pipeline in
     let local_defs = Mtyper.get_typedtree typer in
